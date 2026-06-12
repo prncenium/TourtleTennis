@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tourtle Tennis — Complete Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ===========================
+       RESET & CUSTOM PROPERTIES
+    =========================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink-50:  #FDF2F8;
+      --pink-100: #FCE7F3;
+      --pink-200: #FBCFE8;
+      --pink-300: #F9A8D4;
+      --pink-400: #F472B6;
+      --pink-500: #EC4899;
+      --pink-600: #DB2777;
+      --pink-700: #BE185D;
+      --pink-800: #9D174D;
+      --pink-900: #831843;
+      --gold:     #CA8A04;
+
+      --primary:       var(--pink-600);
+      --primary-dark:  var(--pink-800);
+      --primary-light: var(--pink-400);
+      --bg:            var(--pink-50);
+      --text:          var(--pink-900);
+      --text-muted:    #9D4E7C;
+      --text-body:     #4A1535;
+
+      --glass-bg:      rgba(255, 255, 255, 0.38);
+      --glass-border:  rgba(255, 255, 255, 0.65);
+      --glass-shadow:  0 8px 32px rgba(219, 39, 119, 0.14);
+      --glass-blur:    blur(18px);
+
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-body);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── Animated gradient background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 90% 70% at 15% -5%,  rgba(244,114,182,0.32) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 80% at 85% 110%, rgba(219,39,119,0.22)  0%, transparent 50%),
+        radial-gradient(ellipse 50% 50% at 55% 45%,  rgba(252,231,243,0.45) 0%, transparent 55%);
+    }
+
+    /* ── Floating orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.38;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+      animation: drift 10s ease-in-out infinite;
+    }
+    .orb-1 { width: 480px; height: 480px; background: radial-gradient(circle, #F9A8D4, #DB2777); top: -140px; left: -120px; animation-delay: 0s; }
+    .orb-2 { width: 360px; height: 360px; background: radial-gradient(circle, #EC4899, #9D174D); bottom: 5%;  right: -100px; animation-delay: -4s; }
+    .orb-3 { width: 220px; height: 220px; background: radial-gradient(circle, #FDE8F3, #F9A8D4); top: 50%;   left: 35%;  opacity: 0.28; animation-delay: -7s; }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0)    scale(1);    }
+      50%       { transform: translateY(-28px) scale(1.04); }
+    }
+
+    /* ── Shared layout ── */
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    section    { position: relative; z-index: 1; padding: 88px 0; }
+
+    /* ── Glass card ── */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* ── Scroll reveal ── */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── Section chip + heading ── */
+    .section-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(219,39,119,0.08);
+      border: 1px solid rgba(219,39,119,0.2);
+      border-radius: 100px; padding: 5px 15px;
+      font-size: 0.72rem; font-weight: 700;
+      color: var(--primary); letter-spacing: 0.09em;
+      text-transform: uppercase; margin-bottom: 14px;
+    }
+    .section-chip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
+
+    .section-head { text-align: center; margin-bottom: 52px; }
+
+    h2 {
+      font-size: clamp(1.85rem, 3.5vw, 2.85rem);
+      font-weight: 860;
+      color: var(--text);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .section-sub {
+      font-size: 1rem; color: var(--text-muted);
+      max-width: 520px; margin: 0 auto; line-height: 1.65;
+    }
+
+    /* ===========================
+       NAVIGATION
+    =========================== */
+    #nav {
+      position: fixed; top: 14px;
+      left: 50%; transform: translateX(-50%);
+      z-index: 200;
+      width: calc(100% - 28px); max-width: 920px;
+      background: rgba(255,255,255,0.48);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,0.72);
+      border-radius: 100px;
+      padding: 10px 22px;
+      box-shadow: 0 4px 28px rgba(219,39,119,0.1);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-size: 1rem; font-weight: 800; color: var(--primary);
+      text-decoration: none; display: flex; align-items: center; gap: 7px;
+    }
+    .nav-logo svg { width: 26px; height: 26px; flex-shrink: 0; }
+
+    .nav-links { display: flex; gap: 2px; list-style: none; }
+    .nav-links a {
+      font-size: 0.8rem; font-weight: 500;
+      color: var(--text); text-decoration: none;
+      padding: 7px 13px; border-radius: 100px;
+      transition: var(--transition); white-space: nowrap;
+    }
+    .nav-links a:hover,
+    .nav-links a.active { background: rgba(219,39,119,0.1); color: var(--primary); }
+
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 4px; border: none; background: none;
+    }
+    .hamburger span {
+      width: 20px; height: 2px; background: var(--primary);
+      border-radius: 2px; display: block;
+      transition: var(--transition);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile nav drawer */
+    .mobile-drawer {
+      display: none;
+      position: fixed; top: 70px; left: 14px; right: 14px; z-index: 199;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,0.72);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: 0 10px 40px rgba(219,39,119,0.14);
+      flex-direction: column; gap: 4px;
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer a {
+      font-size: 0.92rem; font-weight: 600; color: var(--text);
+      text-decoration: none; padding: 13px 16px; border-radius: 10px;
+      transition: var(--transition);
+    }
+    .mobile-drawer a:hover { background: rgba(219,39,119,0.08); color: var(--primary); }
+
+    /* ===========================
+       HERO SECTION
+    =========================== */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding-top: 104px; padding-bottom: 60px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 52px; align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(219,39,119,0.09);
+      border: 1px solid rgba(219,39,119,0.22);
+      border-radius: 100px; padding: 6px 16px;
+      font-size: 0.74rem; font-weight: 700;
+      color: var(--primary); letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 22px;
+    }
+    .hero-tag .blink {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--primary);
+      animation: blink 2.2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.4; transform:scale(0.75); } }
+
+    h1 {
+      font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+      font-weight: 900; line-height: 1.04;
+      color: var(--text); letter-spacing: -0.035em;
+      margin-bottom: 20px;
+    }
+    h1 .accent { color: var(--primary); }
+    h1 .thin   { font-weight: 300; color: var(--text-muted); }
+
+    .hero-desc {
+      font-size: 1.05rem; color: var(--text-muted);
+      line-height: 1.72; margin-bottom: 34px; max-width: 440px;
+    }
+
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: inherit; font-size: 0.92rem; font-weight: 650;
+      padding: 13px 26px; border-radius: 100px;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: var(--transition); white-space: nowrap;
+      min-height: 48px;
+    }
+    .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      box-shadow: 0 4px 22px rgba(219,39,119,0.38);
+    }
+    .btn-primary:hover  { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(219,39,119,0.48); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: var(--primary);
+      border: 1px solid rgba(219,39,119,0.28);
+    }
+    .btn-secondary:hover { background: rgba(219,39,119,0.07); transform: translateY(-2px); }
+
+    /* ── Hero court placeholder ── */
+    .hero-court {
+      position: relative;
+      width: 100%; aspect-ratio: 4 / 3.1;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(255,255,255,0.55), rgba(253,232,243,0.75));
+      border: 1.5px solid rgba(255,255,255,0.72);
+      box-shadow: 0 24px 64px rgba(219,39,119,0.18), inset 0 0 0 1px rgba(255,255,255,0.5);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+    }
+    .hero-court-badge {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.6); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 100px; padding: 6px 18px;
+      font-size: 0.72rem; font-weight: 700;
+      color: var(--text-muted); letter-spacing: 0.07em;
+      text-transform: uppercase; white-space: nowrap;
+    }
+
+    /* ── Stats strip ── */
+    .hero-stats {
+      display: flex; gap: 28px;
+      margin-top: 36px; flex-wrap: wrap;
+    }
+    .stat { display: flex; flex-direction: column; gap: 2px; }
+    .stat-val { font-size: 1.55rem; font-weight: 800; color: var(--primary); letter-spacing: -0.03em; }
+    .stat-lbl { font-size: 0.76rem; font-weight: 500; color: var(--text-muted); }
+
+    /* ===========================
+       COURT DIMENSIONS
+    =========================== */
+    #court { background: transparent; }
+
+    .court-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+    .court-svg-box { min-width: 320px; max-width: 680px; margin: 0 auto; }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px; margin-top: 28px;
+    }
+    .dim-card {
+      background: rgba(255,255,255,0.5);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: var(--radius-md);
+      padding: 18px 14px; text-align: center;
+      backdrop-filter: blur(10px);
+      transition: var(--transition);
+    }
+    .dim-card:hover { background: rgba(255,255,255,0.72); transform: translateY(-3px); }
+    .dim-val  { font-size: 1.55rem; font-weight: 800; color: var(--primary); letter-spacing: -0.03em; }
+    .dim-lbl  { font-size: 0.76rem; color: var(--text-muted); font-weight: 500; margin-top: 3px; }
+
+    /* ===========================
+       RULES
+    =========================== */
+    .rules-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .rule-row {
+      display: flex; gap: 15px; align-items: flex-start;
+      background: rgba(255,255,255,0.42);
+      border: 1px solid rgba(255,255,255,0.65);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      backdrop-filter: blur(12px);
+      transition: var(--transition);
+      cursor: default;
+    }
+    .rule-row:hover { background: rgba(255,255,255,0.64); transform: translateX(5px); box-shadow: 0 4px 20px rgba(219,39,119,0.09); }
+
+    .rule-ico {
+      width: 42px; height: 42px; min-width: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(219,39,119,0.11), rgba(244,114,182,0.11));
+      border: 1px solid rgba(219,39,119,0.18);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .rule-ico svg { width: 20px; height: 20px; color: var(--primary); }
+
+    .rule-body h3 { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .rule-body p  { font-size: 0.84rem; color: var(--text-muted); line-height: 1.55; }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.66rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 100px;
+      background: rgba(219,39,119,0.09);
+      color: var(--primary);
+      border: 1px solid rgba(219,39,119,0.18);
+      white-space: nowrap; margin-left: auto; flex-shrink: 0; align-self: center;
+    }
+    .tag-pill.red   { background:rgba(239,68,68,0.09);  color:#DC2626; border-color:rgba(239,68,68,0.2); }
+    .tag-pill.green { background:rgba(34,197,94,0.09);  color:#16A34A; border-color:rgba(34,197,94,0.2); }
+    .tag-pill.amber { background:rgba(202,138,4,0.1);   color:#CA8A04; border-color:rgba(202,138,4,0.22); }
+
+    /* ===========================
+       SCORING
+    =========================== */
+    .score-track {
+      display: flex; align-items: center;
+      justify-content: center; gap: 8px;
+      flex-wrap: wrap; margin-bottom: 36px;
+    }
+
+    .score-orb {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 1px;
+      background: rgba(255,255,255,0.52);
+      border: 2px solid rgba(219,39,119,0.2);
+      backdrop-filter: blur(12px);
+      font-size: 1.5rem; font-weight: 850;
+      color: var(--primary); letter-spacing: -0.04em;
+      box-shadow: 0 4px 18px rgba(219,39,119,0.1);
+      transition: var(--transition); cursor: default;
+    }
+    .score-orb span { font-size: 0.6rem; font-weight: 500; color: var(--text-muted); letter-spacing: 0; }
+    .score-orb:hover { background: rgba(219,39,119,0.1); transform: translateY(-5px) scale(1.06); box-shadow: 0 10px 32px rgba(219,39,119,0.2); }
+    .score-orb.win   { border-color: var(--primary); background: rgba(219,39,119,0.09); }
+
+    .score-chevron svg { width: 18px; height: 18px; color: var(--pink-300); }
+
+    .deuce-box {
+      background: linear-gradient(135deg, rgba(219,39,119,0.07), rgba(244,114,182,0.07));
+      border: 1.5px solid rgba(219,39,119,0.22);
+      border-radius: var(--radius-lg); padding: 28px 24px;
+      text-align: center; max-width: 520px; margin: 0 auto;
+      backdrop-filter: blur(12px);
+    }
+    .deuce-title { font-size: 2rem; font-weight: 900; color: var(--primary); letter-spacing: -0.04em; margin: 10px 0 8px; }
+    .deuce-sub   { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+    .deuce-sub strong { color: var(--text); }
+
+    /* Scoring detail pills */
+    .score-pills {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 28px;
+    }
+    .score-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 100px; padding: 8px 16px;
+      font-size: 0.8rem; color: var(--text-muted);
+      backdrop-filter: blur(8px);
+    }
+    .score-pill strong { color: var(--text); }
+
+    /* ===========================
+       SERVE SECTION
+    =========================== */
+    #serve { background: transparent; }
+
+    .serve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+    /* Steps */
+    .step-list { display: flex; flex-direction: column; gap: 10px; }
+    .step-item {
+      display: flex; gap: 14px; align-items: flex-start;
+      background: rgba(255,255,255,0.42);
+      border: 1px solid rgba(255,255,255,0.65);
+      border-radius: var(--radius-md); padding: 16px 18px;
+      backdrop-filter: blur(10px); transition: var(--transition);
+    }
+    .step-item:hover { background: rgba(255,255,255,0.65); transform: translateX(4px); }
+
+    .step-num {
+      width: 34px; height: 34px; min-width: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; font-size: 0.82rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-num.green { background: linear-gradient(135deg, #22C55E, #16A34A); }
+
+    .step-copy h4 { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .step-copy p  { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+
+    /* Bevel diagram */
+    .bevel-wrap {
+      display: flex; justify-content: center; align-items: center;
+      padding: 22px;
+      background: rgba(255,255,255,0.45);
+      border: 1px solid rgba(255,255,255,0.65);
+      border-radius: var(--radius-lg); backdrop-filter: blur(12px);
+    }
+
+    /* Fault cards */
+    .fault-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;
+    }
+    .fault-card {
+      border-radius: var(--radius-md); padding: 18px 16px;
+      backdrop-filter: blur(10px); text-align: center;
+    }
+    .fault-card h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
+    .fault-card p  { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+    .fault-card.bad  { background:rgba(239,68,68,0.07);  border:1px solid rgba(239,68,68,0.2); }
+    .fault-card.bad h4  { color:#DC2626; }
+    .fault-card.good { background:rgba(34,197,94,0.07);  border:1px solid rgba(34,197,94,0.2); }
+    .fault-card.good h4 { color:#16A34A; }
+    .fault-card.full { grid-column: 1/-1; }
+
+    /* ===========================
+       TECHNIQUES
+    =========================== */
+    .technique-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+    .tech-card {
+      padding: 28px; border-radius: var(--radius-xl);
+      background: rgba(255,255,255,0.4);
+      border: 1px solid rgba(255,255,255,0.65);
+      backdrop-filter: blur(14px);
+      transition: var(--transition);
+    }
+    .tech-card:hover { background: rgba(255,255,255,0.64); transform: translateY(-5px); box-shadow: 0 14px 44px rgba(219,39,119,0.14); }
+
+    .tech-icon {
+      width: 54px; height: 54px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(219,39,119,0.11), rgba(244,114,182,0.11));
+      border: 1px solid rgba(219,39,119,0.18);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+    }
+    .tech-icon svg { width: 28px; height: 28px; color: var(--primary); }
+
+    .tech-card h3 { font-size: 1.25rem; font-weight: 800; color: var(--text); margin-bottom: 8px; letter-spacing: -0.025em; }
+    .tech-card .sub { font-size: 0.82rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 18px; }
+
+    .tech-steps { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .tech-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+    .tech-steps li::before { content:''; width:5px; height:5px; min-width:5px; border-radius:50%; background:var(--primary-light); margin-top:8px; }
+
+    /* Pro tip */
+    .pro-tip {
+      background: linear-gradient(135deg, rgba(202,138,4,0.06), rgba(202,138,4,0.04));
+      border: 1px solid rgba(202,138,4,0.22);
+      border-radius: var(--radius-lg); padding: 26px 28px;
+      margin-top: 24px; text-align: center;
+    }
+    .pro-tip-label {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.72rem; font-weight: 700;
+      color: var(--gold); letter-spacing: 0.08em;
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .pro-tip p { font-size: 0.92rem; color: var(--text-muted); line-height: 1.7; max-width: 560px; margin: 0 auto; }
+    .pro-tip strong { color: var(--text); }
+
+    /* ===========================
+       FOOTER
+    =========================== */
+    footer {
+      position: relative; z-index: 1;
+      padding: 40px 0 32px;
+      border-top: 1px solid rgba(219,39,119,0.1);
+      text-align: center;
+    }
+    .footer-brand { font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .footer-sub   { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+    .footer-credit{ font-size: 0.72rem; color: rgba(157,78,124,0.55); }
+
+    /* ===========================
+       RESPONSIVE
+    =========================== */
+    @media (max-width: 820px) {
+      section { padding: 64px 0; }
+      .hero-grid     { grid-template-columns: 1fr; }
+      .serve-grid    { grid-template-columns: 1fr; }
+      .technique-grid{ grid-template-columns: 1fr; }
+      .dim-grid      { grid-template-columns: repeat(2, 1fr); }
+      .hero-desc     { max-width: 100%; }
+      .nav-links     { display: none; }
+      .hamburger     { display: flex; }
+    }
+
+    @media (max-width: 520px) {
+      .dim-grid   { grid-template-columns: 1fr; }
+      .fault-grid { grid-template-columns: 1fr; }
+      .fault-card.full { grid-column: auto; }
+      .score-orb  { width: 70px; height: 70px; font-size: 1.2rem; }
+      .glass      { padding: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient orbs -->
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <!-- ══════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════ -->
+  <nav id="nav" role="navigation" aria-label="Main navigation">
+    <a class="nav-logo" href="#hero" aria-label="Tourtle Tennis — home">
+      <!-- Racket icon -->
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="11" cy="11" r="9" stroke="#DB2777" stroke-width="2.2"/>
+        <line x1="5.5" y1="11" x2="16.5" y2="11" stroke="#DB2777" stroke-width="1.4"/>
+        <line x1="11"  y1="5.5" x2="11"  y2="16.5" stroke="#DB2777" stroke-width="1.4"/>
+        <line x1="7.5" y1="7.5" x2="7.5" y2="14.5" stroke="#DB2777" stroke-width="1.2"/>
+        <line x1="14.5" y1="7.5" x2="14.5" y2="14.5" stroke="#DB2777" stroke-width="1.2"/>
+        <line x1="5.5" y1="7.5"  x2="16.5" y2="7.5"  stroke="#DB2777" stroke-width="1.2"/>
+        <line x1="5.5" y1="14.5" x2="16.5" y2="14.5" stroke="#DB2777" stroke-width="1.2"/>
+        <line x1="18.5" y1="18.5" x2="25" y2="25" stroke="#DB2777" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      Tourtle Tennis
+    </a>
+
+    <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+      <span></span><span></span><span></span>
+    </button>
+
+    <ul class="nav-links" role="list">
+      <li><a href="#court"      >Court</a></li>
+      <li><a href="#rules"      >Rules</a></li>
+      <li><a href="#scoring"    >Scoring</a></li>
+      <li><a href="#serve"      >Serve</a></li>
+      <li><a href="#techniques" >Techniques</a></li>
+    </ul>
+  </nav>
+
+  <!-- Mobile drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" role="navigation" aria-label="Mobile navigation">
+    <a href="#court"      >Court Dimensions</a>
+    <a href="#rules"      >Rules of the Game</a>
+    <a href="#scoring"    >Scoring</a>
+    <a href="#serve"      >How to Serve</a>
+    <a href="#techniques" >Techniques</a>
+  </div>
+
+  <!-- ══════════════════════════════════
+       HERO
+  ══════════════════════════════════ -->
+  <section id="hero">
+    <div class="container">
+      <div class="hero-grid">
+
+        <!-- Left: Copy -->
+        <div>
+          <div class="hero-tag">
+            <span class="blink" aria-hidden="true"></span>
+            Complete Reference Guide
+          </div>
+
+          <h1>
+            Master<br />
+            <span class="accent">Tennis</span><br />
+            <span class="thin">from the ground up</span>
+          </h1>
+
+          <p class="hero-desc">
+            Everything you need — official court dimensions, General Rules of Tennis, scoring explained, continental grip mastery, and serve mechanics. One beautiful guide.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#court" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>
+              Start Learning
+            </a>
+            <a href="#rules" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              View Rules
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat"><div class="stat-val">10+</div><div class="stat-lbl">Official Rules</div></div>
+            <div class="stat"><div class="stat-val">3</div><div class="stat-lbl">Serve Steps</div></div>
+            <div class="stat"><div class="stat-val">4</div><div class="stat-lbl">Score Levels</div></div>
+            <div class="stat"><div class="stat-val">6</div><div class="stat-lbl">Court Dimensions</div></div>
+          </div>
+        </div>
+
+        <!-- Right: 3D Court Placeholder -->
+        <div class="hero-court" role="img" aria-label="3D tennis court render — placeholder">
+
+          <!-- Isometric court SVG illustration -->
+          <svg viewBox="0 0 420 300" width="92%" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="cg1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="#F9A8D4" stop-opacity=".30"/>
+                <stop offset="100%" stop-color="#DB2777"  stop-opacity=".14"/>
+              </linearGradient>
+              <linearGradient id="cg2" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#F9A8D4" stop-opacity=".18"/>
+                <stop offset="100%" stop-color="#DB2777"  stop-opacity=".08"/>
+              </linearGradient>
+              <radialGradient id="ball">
+                <stop offset="0%"   stop-color="#D4E157"/>
+                <stop offset="100%" stop-color="#9CCC65"/>
+              </radialGradient>
+              <filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="shadow"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#DB2777" flood-opacity=".12"/></filter>
+            </defs>
+
+            <!-- Ground shadow -->
+            <ellipse cx="210" cy="278" rx="185" ry="14" fill="rgba(219,39,119,.07)"/>
+
+            <!-- ─── Right face (dark) ─── -->
+            <polygon points="210,34 390,118 390,210 210,126" fill="url(#cg1)" stroke="rgba(219,39,119,.35)" stroke-width="1.2"/>
+            <!-- ─── Left face (darker) ─── -->
+            <polygon points="30,118 210,34  210,126 30,210" fill="url(#cg2)" stroke="rgba(219,39,119,.35)" stroke-width="1.2"/>
+            <!-- ─── Top face (main court) ─── -->
+            <polygon points="30,118 210,34 390,118 210,202" fill="rgba(255,255,255,.45)" stroke="rgba(219,39,119,.4)" stroke-width="1.8"/>
+
+            <!-- Court lines on top face -->
+            <!-- Centre line -->
+            <line x1="210" y1="34"  x2="210" y2="202" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
+            <!-- Service line left half -->
+            <line x1="30"  y1="160" x2="210" y2="76"  stroke="rgba(255,255,255,.65)" stroke-width="1.4"/>
+            <!-- Service line right half -->
+            <line x1="210" y1="76"  x2="390" y2="160" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>
+            <!-- Singles sidelines -->
+            <line x1="65"  y1="127" x2="210" y2="55"  stroke="rgba(255,255,255,.5)"  stroke-width="1.2"/>
+            <line x1="210" y1="55"  x2="355" y2="127" stroke="rgba(255,255,255,.35)" stroke-width="1.0"/>
+
+            <!-- Net (horizontal centre) -->
+            <line x1="30"  y1="160" x2="390" y2="160" stroke="rgba(255,255,255,.0)"  stroke-width="0"/>
+            <line x1="30"  y1="168" x2="210" y2="88"  stroke="rgba(131,24,67,.7)"    stroke-width="2.5"/>
+            <line x1="210" y1="88"  x2="390" y2="168" stroke="rgba(131,24,67,.45)"   stroke-width="2.0"/>
+
+            <!-- Net top cable -->
+            <line x1="30"  y1="160" x2="210" y2="80"  stroke="rgba(255,255,255,.85)" stroke-width="1.5"/>
+            <line x1="210" y1="80"  x2="390" y2="160" stroke="rgba(255,255,255,.6)"  stroke-width="1.2"/>
+
+            <!-- Net posts -->
+            <line x1="30"  y1="118" x2="30"  y2="168" stroke="#DB2777" stroke-width="2.8" stroke-linecap="round" opacity=".75"/>
+            <line x1="390" y1="118" x2="390" y2="168" stroke="#DB2777" stroke-width="2.8" stroke-linecap="round" opacity=".5"/>
+            <circle cx="30"  cy="117" r="5" fill="#DB2777" opacity=".75"/>
+            <circle cx="390" cy="117" r="5" fill="#DB2777" opacity=".5"/>
+
+            <!-- Tennis ball -->
+            <circle cx="130" cy="166" r="9" fill="url(#ball)" filter="url(#glow)"/>
+            <path d="M124,161 Q130,157 136,161" stroke="white" stroke-width="1.2" fill="none" opacity=".8"/>
+
+            <!-- Glass info panel -->
+            <rect x="115" y="212" width="190" height="50" rx="12" fill="rgba(255,255,255,.38)" stroke="rgba(255,255,255,.65)" stroke-width="1" filter="url(#shadow)"/>
+            <text x="210" y="232" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#831843">TOURTLE TENNIS</text>
+            <text x="210" y="250" text-anchor="middle" font-family="Inter,sans-serif" font-size="9"  font-weight="500" fill="#9D4E7C">23.77m × 10.97m Official Court</text>
+          </svg>
+
+          <div class="hero-court-badge">3D Render Placeholder · Replace with your image</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       COURT DIMENSIONS
+  ══════════════════════════════════ -->
+  <section id="court">
+    <div class="container">
+
+      <div class="section-head reveal">
+        <div class="section-chip"><span class="dot" aria-hidden="true"></span>Court Layout</div>
+        <h2>Court Dimensions</h2>
+        <p class="section-sub">The official measurements of a tennis court — every line, zone, and distance labelled.</p>
+      </div>
+
+      <div class="glass" style="padding:32px;" class="reveal">
+        <!-- Top-down SVG court diagram -->
+        <div class="court-wrap reveal">
+          <div class="court-svg-box">
+            <svg viewBox="0 0 680 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tennis court top-down diagram with all dimensions labelled">
+
+              <!-- Court surface -->
+              <rect x="55" y="35"  width="570" height="350" rx="3" fill="rgba(219,39,119,.08)" stroke="#DB2777" stroke-width="2.4"/>
+
+              <!-- Singles sidelines -->
+              <line x1="105" y1="35"  x2="105" y2="385" stroke="#DB2777" stroke-width="1.6"/>
+              <line x1="575" y1="35"  x2="575" y2="385" stroke="#DB2777" stroke-width="1.6"/>
+
+              <!-- Net line -->
+              <line x1="55"  y1="210" x2="625" y2="210" stroke="#9D174D" stroke-width="2.8"/>
+
+              <!-- Service lines -->
+              <line x1="105" y1="155" x2="575" y2="155" stroke="#DB2777" stroke-width="1.6"/>
+              <line x1="105" y1="265" x2="575" y2="265" stroke="#DB2777" stroke-width="1.6"/>
+
+              <!-- Centre service lines -->
+              <line x1="340" y1="35"  x2="340" y2="155" stroke="#DB2777" stroke-width="1.6"/>
+              <line x1="340" y1="265" x2="340" y2="385" stroke="#DB2777" stroke-width="1.6"/>
+
+              <!-- Centre marks -->
+              <line x1="340" y1="35"  x2="340" y2="52"  stroke="#DB2777" stroke-width="2.4"/>
+              <line x1="340" y1="368" x2="340" y2="385" stroke="#DB2777" stroke-width="2.4"/>
+
+              <!-- Net label -->
+              <rect x="305" y="198" width="70" height="24" rx="5" fill="rgba(157,23,77,.14)"/>
+              <text x="340" y="214" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#831843">NET</text>
+
+              <!-- Net posts singles -->
+              <circle cx="105" cy="210" r="5.5" fill="#DB2777"/>
+              <circle cx="575" cy="210" r="5.5" fill="#DB2777"/>
+              <text x="118" y="225" font-family="Inter,sans-serif" font-size="8" fill="#9D4E7C">0.91m</text>
+              <text x="533" y="225" font-family="Inter,sans-serif" font-size="8" fill="#9D4E7C">0.91m</text>
+
+              <!-- Net posts doubles -->
+              <circle cx="55"  cy="210" r="4.5" fill="#BE185D" opacity=".6"/>
+              <circle cx="625" cy="210" r="4.5" fill="#BE185D" opacity=".6"/>
+
+              <!-- Service box zone labels -->
+              <text x="222" y="99"  text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="700" fill="#831843">Right Service Court</text>
+              <text x="457" y="99"  text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="700" fill="#831843">Left Service Court</text>
+              <text x="222" y="315" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="700" fill="#831843">Left Service Court</text>
+              <text x="457" y="315" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="700" fill="#831843">Right Service Court</text>
+
+              <!-- Doubles alley labels -->
+              <text x="80"  y="213" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#9D4E7C" transform="rotate(-90 80 213)">Doubles Alley</text>
+              <text x="600" y="213" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#9D4E7C" transform="rotate( 90 600 213)">Doubles Alley</text>
+
+              <!-- Line type labels -->
+              <text x="630" y="40"  font-family="Inter,sans-serif" font-size="7.5" fill="#831843">Baseline</text>
+              <text x="630" y="383" font-family="Inter,sans-serif" font-size="7.5" fill="#831843">Baseline</text>
+              <text x="580" y="160" font-family="Inter,sans-serif" font-size="7.5" fill="#831843">Service line</text>
+              <text x="580" y="270" font-family="Inter,sans-serif" font-size="7.5" fill="#831843">Service line</text>
+              <text x="343" y="100" font-family="Inter,sans-serif" font-size="7.5" fill="#831843">Centre</text>
+              <text x="343" y="110" font-family="Inter,sans-serif" font-size="7.5" fill="#831843">service line</text>
+
+              <!-- ── DIMENSION ARROWS ── -->
+              <!-- Total length 23.77m -->
+              <defs>
+                <marker id="al" markerWidth="7" markerHeight="7" refX=".5" refY="3.5" orient="auto"><path d="M7,0 L.5,3.5 L7,7" stroke="#DB2777" stroke-width="1.2" fill="none"/></marker>
+                <marker id="ar" markerWidth="7" markerHeight="7" refX="6.5" refY="3.5" orient="auto"><path d="M0,0 L6.5,3.5 L0,7" stroke="#DB2777" stroke-width="1.2" fill="none"/></marker>
+                <marker id="au" markerWidth="7" markerHeight="7" refX="3.5" refY=".5" orient="auto"><path d="M0,7 L3.5,.5 L7,7" stroke="#9D4E7C" stroke-width="1.2" fill="none"/></marker>
+                <marker id="ad" markerWidth="7" markerHeight="7" refX="3.5" refY="6.5" orient="auto"><path d="M0,0 L3.5,6.5 L7,0" stroke="#9D4E7C" stroke-width="1.2" fill="none"/></marker>
+              </defs>
+
+              <line x1="55" y1="18" x2="625" y2="18" stroke="#DB2777" stroke-width="1.4" marker-start="url(#al)" marker-end="url(#ar)"/>
+              <rect x="272" y="9" width="136" height="17" rx="4" fill="white" opacity=".85"/>
+              <text x="340" y="20" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#DB2777">23.77m — Total Length</text>
+
+              <!-- Half length 11.88m -->
+              <line x1="55" y1="400" x2="340" y2="400" stroke="#9D4E7C" stroke-width="1.2" marker-start="url(#al)" marker-end="url(#ar)" opacity=".7"/>
+              <text x="197" y="413" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#9D4E7C">11.88m (half)</text>
+
+              <!-- Doubles width 10.97m -->
+              <line x1="646" y1="35" x2="646" y2="385" stroke="#DB2777" stroke-width="1.4" marker-start="url(#au)" marker-end="url(#ad)"/>
+              <text x="663" y="213" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#DB2777" transform="rotate(90 663 213)">10.97m doubles</text>
+
+              <!-- Singles width 8.23m -->
+              <line x1="33" y1="35" x2="33" y2="385" stroke="#9D4E7C" stroke-width="1" stroke-dasharray="4 3" marker-start="url(#au)" marker-end="url(#ad)" opacity=".65"/>
+              <text x="16" y="213" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#9D4E7C" transform="rotate(-90 16 213)">8.23m singles</text>
+
+              <!-- Doubles alley 1.37m -->
+              <line x1="55" y1="50" x2="105" y2="50" stroke="#9D4E7C" stroke-width="1.2" marker-start="url(#al)" marker-end="url(#ar)" opacity=".7"/>
+              <text x="80" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9D4E7C">1.37m</text>
+
+              <!-- Service box depth 4.11m -->
+              <line x1="88" y1="155" x2="88" y2="210" stroke="#9D4E7C" stroke-width="1.2" marker-start="url(#au)" marker-end="url(#ad)" opacity=".7"/>
+              <text x="68" y="187" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9D4E7C">4.11m</text>
+
+              <!-- Service box width labels -->
+              <line x1="105" y1="178" x2="340" y2="178" stroke="#9D4E7C" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>
+              <text x="222" y="173" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9D4E7C">5.48m + 6.40m = 11.88m</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Dimension stat cards -->
+        <div class="dim-grid reveal">
+          <div class="dim-card"><div class="dim-val">23.77m</div><div class="dim-lbl">Total Court Length</div></div>
+          <div class="dim-card"><div class="dim-val">10.97m</div><div class="dim-lbl">Doubles Width</div></div>
+          <div class="dim-card"><div class="dim-val">8.23m</div><div class="dim-lbl">Singles Width</div></div>
+          <div class="dim-card"><div class="dim-val">4.11m</div><div class="dim-lbl">Service Box Depth</div></div>
+          <div class="dim-card"><div class="dim-val">1.37m</div><div class="dim-lbl">Doubles Alley Width</div></div>
+          <div class="dim-card"><div class="dim-val">0.91m</div><div class="dim-lbl">Net Post Height</div></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       RULES
+  ══════════════════════════════════ -->
+  <section id="rules">
+    <div class="container">
+
+      <div class="section-head reveal">
+        <div class="section-chip"><span class="dot" aria-hidden="true"></span>Official Rules</div>
+        <h2>Rules of the Game</h2>
+        <p class="section-sub">From the basics of how the ball must be played to the full General Rules of Tennis.</p>
+      </div>
+
+      <!-- Basic rules -->
+      <div class="glass reveal" style="padding:28px; margin-bottom:20px;">
+        <h3 style="font-size:1rem;font-weight:750;color:var(--text);display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+          <span class="tag-pill">Basics</span> How the Ball Must Be Played
+        </h3>
+        <div class="rules-list">
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>1 Bounce or Direct (Volley)</h3>
+              <p>You may return the ball after it bounces once, or before it bounces at all (a volley). Never after two bounces.</p>
+            </div>
+            <span class="tag-pill">Core</span>
+          </div>
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>Ball Must Cross the Net</h3>
+              <p>Your shot must pass over (or legally around) the net. Hitting the net or going under it loses you the point.</p>
+            </div>
+            <span class="tag-pill">Core</span>
+          </div>
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>Land On or Inside the Lines</h3>
+              <p>The ball must bounce within the court or on any boundary line. Balls on the line are <em>always</em> considered in.</p>
+            </div>
+            <span class="tag-pill green">In = Good</span>
+          </div>
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>Two Bounces = Lose the Point</h3>
+              <p>If the ball bounces twice before you return it, your opponent wins the point — even if you hit it after.</p>
+            </div>
+            <span class="tag-pill red">Lose Point</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- General rules -->
+      <div class="glass reveal" style="padding:28px;">
+        <h3 style="font-size:1rem;font-weight:750;color:var(--text);display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+          <span class="tag-pill">Official</span> General Rules of Tennis
+        </h3>
+        <div class="rules-list">
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>Boundary Lines Are In Play</h3>
+              <p>Any ball that bounces on the boundary lines is considered good and in play. Only clear outs count as out.</p>
+            </div>
+            <span class="tag-pill green">Good</span>
+          </div>
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18.364 5.636A9 9 0 115.636 18.364"/><path d="M5 5l14 14"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>Do Not Touch the Net or Posts</h3>
+              <p>Players or teams cannot touch the net, posts, or cross onto the opponent's side of the court at any time.</p>
+            </div>
+            <span class="tag-pill red">Penalty</span>
+          </div>
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>No Carrying or Catching the Ball</h3>
+              <p>Players cannot carry the ball or catch it with the racquet. The ball must be struck with a clean single swing.</p>
+            </div>
+            <span class="tag-pill red">Penalty</span>
+          </div>
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>No Double Hitting</h3>
+              <p>A player cannot hit the ball twice in a single stroke. The ball must leave the strings in one clean contact.</p>
+            </div>
+            <span class="tag-pill red">Penalty</span>
+          </div>
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><circle cx="5" cy="12" r="2.5"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>Wait for the Ball to Cross the Net</h3>
+              <p>Players must wait until the ball has fully passed the net before they can return it. No reaching over is allowed.</p>
+            </div>
+            <span class="tag-pill amber">Required</span>
+          </div>
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>Ball Touching a Player = Penalty</h3>
+              <p>If the ball hits or touches any part of a player's body or clothing, it counts as a penalty and the opponent wins the point.</p>
+            </div>
+            <span class="tag-pill red">Penalty</span>
+          </div>
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>Racquet Must Stay in the Hand</h3>
+              <p>If the racquet leaves the hand, or a player uses verbal abuse, a penalty point is awarded to the opponent.</p>
+            </div>
+            <span class="tag-pill red">Penalty</span>
+          </div>
+
+          <div class="rule-row">
+            <div class="rule-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+            <div class="rule-body">
+              <h3>Serve Must Bounce Before Return</h3>
+              <p>After a valid serve, the receiving player must allow the ball to bounce once in the service box before returning it.</p>
+            </div>
+            <span class="tag-pill">Serve Rule</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       SCORING
+  ══════════════════════════════════ -->
+  <section id="scoring">
+    <div class="container">
+
+      <div class="section-head reveal">
+        <div class="section-chip"><span class="dot" aria-hidden="true"></span>Scoring System</div>
+        <h2>How Scoring Works</h2>
+        <p class="section-sub">Tennis uses a unique point system. Each game progresses through four levels before a winner is declared.</p>
+      </div>
+
+      <div class="glass reveal" style="padding:36px;">
+
+        <!-- Score track -->
+        <div class="score-track" role="list" aria-label="Tennis scoring progression">
+          <div class="score-orb" role="listitem" aria-label="Love — zero points">
+            0
+            <span>Love</span>
+          </div>
+          <div class="score-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="score-orb" role="listitem" aria-label="15 — first point">
+            15
+            <span>1st pt</span>
+          </div>
+          <div class="score-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="score-orb" role="listitem" aria-label="30 — second point">
+            30
+            <span>2nd pt</span>
+          </div>
+          <div class="score-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="score-orb" role="listitem" aria-label="40 — third point">
+            40
+            <span>3rd pt</span>
+          </div>
+          <div class="score-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+          <div class="score-orb win" role="listitem" aria-label="Game — match point, win">
+            Game
+            <span>Win!</span>
+          </div>
+        </div>
+
+        <!-- Deuce explanation -->
+        <div class="deuce-box">
+          <!-- Tennis ball SVG -->
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="rgba(164,211,95,.22)" stroke="#9CCC65" stroke-width="2.2"/>
+            <path d="M4 25 Q20 16 36 25" stroke="#9CCC65" stroke-width="2" fill="none"/>
+            <path d="M4 15 Q20 24 36 15" stroke="#9CCC65" stroke-width="2" fill="none"/>
+          </svg>
+          <div class="deuce-title">40 – 40 = Deuce</div>
+          <p class="deuce-sub">
+            When both players reach <strong>40 each</strong>, it is called <strong>Deuce</strong>. To win the game, a player must then win <strong>two consecutive points</strong>. The first point gained at deuce earns <em>Advantage</em>; the second wins the game.
+          </p>
+        </div>
+
+        <!-- Additional scoring context -->
+        <div class="score-pills">
+          <div class="score-pill"><strong>0 pts</strong> = Love</div>
+          <div class="score-pill"><strong>1 pt</strong> = 15</div>
+          <div class="score-pill"><strong>2 pts</strong> = 30</div>
+          <div class="score-pill"><strong>3 pts</strong> = 40</div>
+          <div class="score-pill"><strong>4 pts</strong> = Game (if no deuce)</div>
+          <div class="score-pill"><strong>40-40</strong> = Deuce → need +2 to win</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       SERVE
+  ══════════════════════════════════ -->
+  <section id="serve">
+    <div class="container">
+
+      <div class="section-head reveal">
+        <div class="section-chip"><span class="dot" aria-hidden="true"></span>Serve Mechanics</div>
+        <h2>How to Serve</h2>
+        <p class="section-sub">The continental grip, the service direction, fault rules — everything to start every point right.</p>
+      </div>
+
+      <div class="serve-grid reveal">
+
+        <!-- LEFT: Continental Grip + Bevel Diagram -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+          <div class="glass" style="padding:26px;">
+            <h3 style="font-size:1rem;font-weight:750;color:var(--text);margin-bottom:18px;">
+              Continental Grip — The Serve Grip
+            </h3>
+            <div class="step-list">
+              <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-copy">
+                  <h4>Index Knuckle on Bevel 2</h4>
+                  <p>Hold the racket so the knuckle on your index finger that is <em>closest to the palm</em> sits on <strong>Bevel 2</strong>.</p>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-copy">
+                  <h4>Heel of Hand on Bevel 2</h4>
+                  <p>The heel of your hand should just about rest on <strong>Bevel 2</strong> at the very end (butt) of the racket handle.</p>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-copy">
+                  <h4>"V" Shape on Bevel 1 (Top)</h4>
+                  <p>The "V" formed between your thumb and index finger should rest on top of the racket — <strong>Bevel 1</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bevel diagram -->
+          <div class="bevel-wrap">
+            <svg viewBox="0 0 240 240" width="195" height="195" aria-label="Tennis racket octagonal bevel diagram numbered 1 through 8 clockwise from the top">
+              <!-- Highlighted bevel 1 (top) -->
+              <polygon points="120,22 170,48 150,52 120,36 90,52 70,48" fill="rgba(219,39,119,.2)" stroke="none"/>
+              <!-- Highlighted bevel 2 (upper right) -->
+              <polygon points="170,48 208,80 200,96 170,66 150,52" fill="rgba(219,39,119,.1)" stroke="none"/>
+              <!-- Octagon body -->
+              <polygon points="120,22 190,55 212,120 190,185 120,218 50,185 28,120 50,55" fill="rgba(255,255,255,.55)" stroke="#DB2777" stroke-width="2.4"/>
+              <!-- Bevel labels -->
+              <text x="120" y="38"  text-anchor="middle" font-family="Inter,sans-serif" font-size="17" font-weight="900" fill="#DB2777">1</text>
+              <text x="183" y="64"  text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="800" fill="#BE185D">2</text>
+              <text x="208" y="125" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#9D4E7C">3</text>
+              <text x="183" y="190" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#9D4E7C">4</text>
+              <text x="120" y="210" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#9D4E7C">5</text>
+              <text x="57"  y="190" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#9D4E7C">6</text>
+              <text x="32"  y="125" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#9D4E7C">7</text>
+              <text x="57"  y="64"  text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#9D4E7C">8</text>
+              <!-- Centre label -->
+              <text x="120" y="110" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="600" fill="#831843">Bevels on</text>
+              <text x="120" y="124" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="600" fill="#831843">Tennis Racket</text>
+              <!-- Annotations -->
+              <text x="120" y="56" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#DB2777">(Top)</text>
+              <text x="196" y="82" text-anchor="start" font-family="Inter,sans-serif" font-size="7" fill="#BE185D">Grip</text>
+            </svg>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: Service direction + fault rules -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+          <div class="glass" style="padding:26px;">
+            <h3 style="font-size:1rem;font-weight:750;color:var(--text);margin-bottom:16px;">
+              Service Direction &amp; Court Sides
+            </h3>
+
+            <!-- Service direction diagram -->
+            <div style="background:rgba(219,39,119,.05);border:1px solid rgba(219,39,119,.14);border-radius:12px;padding:14px;margin-bottom:18px;">
+              <svg viewBox="0 0 310 195" width="100%" aria-label="Service direction diagram: Deuce court serve goes cross-court to Service Box 1, Ad court serve goes cross-court to Service Box 2">
+                <defs>
+                  <marker id="ad1" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" stroke="#DB2777" stroke-width="1" fill="none"/></marker>
+                  <marker id="ad2" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" stroke="#9D4E7C" stroke-width="1" fill="none"/></marker>
+                </defs>
+                <!-- Court bg -->
+                <rect x="18" y="10" width="274" height="178" rx="5" fill="rgba(219,39,119,.05)"/>
+                <!-- Outer boundary -->
+                <rect x="18" y="10" width="274" height="178" rx="5" fill="none" stroke="rgba(219,39,119,.3)" stroke-width="1.5"/>
+                <!-- Net -->
+                <line x1="18" y1="99" x2="292" y2="99" stroke="#831843" stroke-width="2.5"/>
+                <text x="155" y="94" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="800" fill="#831843">NET</text>
+                <!-- Centre lines -->
+                <line x1="155" y1="10"  x2="155" y2="66"  stroke="#DB2777" stroke-width="1.4"/>
+                <line x1="155" y1="99"  x2="155" y2="188" stroke="#DB2777" stroke-width="1.4"/>
+                <!-- Service lines -->
+                <line x1="18"  y1="66"  x2="292" y2="66"  stroke="#DB2777" stroke-width="1.4"/>
+                <!-- Service box labels -->
+                <text x="86"  y="40"  text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#831843">Service Box 1</text>
+                <text x="224" y="40"  text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#831843">Service Box 2</text>
+                <!-- Server positions -->
+                <circle cx="86"  cy="168" r="8" fill="#DB2777" opacity=".85"/>
+                <circle cx="224" cy="168" r="8" fill="#9D4E7C" opacity=".75"/>
+                <!-- Labels under circles -->
+                <text x="86"  y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="7" font-weight="700" fill="#831843">Serve 1 · Deuce</text>
+                <text x="224" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="7" font-weight="700" fill="#831843">Serve 2 · Ad court</text>
+                <!-- Arrow: Deuce → Box 1 (cross) -->
+                <path d="M86,159 C86,120 224,80 224,70" stroke="#DB2777" stroke-width="2" fill="none" marker-end="url(#ad1)" stroke-dasharray="5,3"/>
+                <!-- Arrow: Ad → Box 2 (cross) -->
+                <path d="M224,159 C224,120 86,80 86,70" stroke="#9D4E7C" stroke-width="2" fill="none" marker-end="url(#ad2)" stroke-dasharray="5,3"/>
+              </svg>
+            </div>
+
+            <div class="step-list">
+              <div class="step-item">
+                <div class="step-num green">1</div>
+                <div class="step-copy">
+                  <h4>Start from the Right (Deuce Court)</h4>
+                  <p>Every match begins with the server on the <strong>right side</strong>. The ball must land cross-court in the <em>left service box</em> (Box 1).</p>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num green">2</div>
+                <div class="step-copy">
+                  <h4>Count Clockwise</h4>
+                  <p>Alternate sides each point — Deuce court (right) → Box 1; Ad court (left) → Box 2. Think <em>clockwise</em>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fault rules -->
+          <div class="glass" style="padding:24px;">
+            <h3 style="font-size:0.95rem;font-weight:750;color:var(--text);margin-bottom:14px;">Faults &amp; Double Faults</h3>
+            <div class="fault-grid">
+              <div class="fault-card bad">
+                <h4>Fault (1st Serve)</h4>
+                <p>Ball lands outside the correct service box. You receive a second chance to serve.</p>
+              </div>
+              <div class="fault-card bad">
+                <h4>Double Fault</h4>
+                <p>Second serve also faults. Your opponent wins the point immediately.</p>
+              </div>
+              <div class="fault-card good full">
+                <h4>Good Serve — Play Begins</h4>
+                <p>Ball lands cleanly inside the correct service box. The receiver must let the ball bounce before returning. Rally starts!</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       TECHNIQUES
+  ══════════════════════════════════ -->
+  <section id="techniques">
+    <div class="container">
+
+      <div class="section-head reveal">
+        <div class="section-chip"><span class="dot" aria-hidden="true"></span>Strokes</div>
+        <h2>Forehand &amp; Backhand</h2>
+        <p class="section-sub">The two fundamental groundstrokes. Master both and you control the rally.</p>
+      </div>
+
+      <div class="technique-grid reveal">
+
+        <!-- Forehand -->
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <circle cx="9"  cy="9" r="7.5" stroke="#DB2777" stroke-width="2"/>
+              <line x1="4"  y1="9" x2="14" y2="9"  stroke="#DB2777" stroke-width="1.3"/>
+              <line x1="9"  y1="4" x2="9"  y2="14" stroke="#DB2777" stroke-width="1.3"/>
+              <line x1="6"  y1="6" x2="6"  y2="12" stroke="#DB2777" stroke-width="1.1"/>
+              <line x1="12" y1="6" x2="12" y2="12" stroke="#DB2777" stroke-width="1.1"/>
+              <line x1="4"  y1="6" x2="14" y2="6"  stroke="#DB2777" stroke-width="1.1"/>
+              <line x1="4"  y1="12" x2="14" y2="12" stroke="#DB2777" stroke-width="1.1"/>
+              <line x1="16" y1="16" x2="24" y2="24" stroke="#DB2777" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M20 13 Q26 17 22 25" stroke="#F472B6" stroke-width="1.4" fill="none" stroke-dasharray="3,2"/>
+            </svg>
+          </div>
+          <h3>Forehand</h3>
+          <p class="sub">The most natural and powerful stroke — struck with the palm facing forward on your dominant hand side.</p>
+          <ul class="tech-steps">
+            <li>Turn your shoulders and take a full backswing, racket back behind your body</li>
+            <li>Step into the ball, rotating your hips forward first, then shoulders</li>
+            <li>Strike the ball around hip-to-waist height with a firm, relaxed arm</li>
+            <li>Follow through fully — finish high above your non-dominant shoulder</li>
+            <li>Recover quickly back to the centre of the baseline between shots</li>
+          </ul>
+        </div>
+
+        <!-- Backhand -->
+        <div class="tech-card">
+          <div class="tech-icon">
+            <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <circle cx="19" cy="9" r="7.5" stroke="#DB2777" stroke-width="2"/>
+              <line x1="14" y1="9" x2="24" y2="9"  stroke="#DB2777" stroke-width="1.3"/>
+              <line x1="19" y1="4" x2="19" y2="14" stroke="#DB2777" stroke-width="1.3"/>
+              <line x1="16" y1="6" x2="16" y2="12" stroke="#DB2777" stroke-width="1.1"/>
+              <line x1="22" y1="6" x2="22" y2="12" stroke="#DB2777" stroke-width="1.1"/>
+              <line x1="14" y1="6"  x2="24" y2="6"  stroke="#DB2777" stroke-width="1.1"/>
+              <line x1="14" y1="12" x2="24" y2="12" stroke="#DB2777" stroke-width="1.1"/>
+              <line x1="12" y1="16" x2="4" y2="24" stroke="#DB2777" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M8 13 Q2 17 6 25" stroke="#F472B6" stroke-width="1.4" fill="none" stroke-dasharray="3,2"/>
+            </svg>
+          </div>
+          <h3>Backhand</h3>
+          <p class="sub">Played from the non-dominant side — back of the hand faces forward. Can be one-handed (elegant) or two-handed (powerful).</p>
+          <ul class="tech-steps">
+            <li>Rotate your shoulders so your non-dominant side faces the net</li>
+            <li>For a two-handed backhand, keep both hands firmly on the grip</li>
+            <li>Swing from low to high through the ball — drive with both arms together</li>
+            <li>Follow through across your body up towards your opposite shoulder</li>
+            <li>Full shoulder turn through the entire stroke generates maximum power</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Pro tip -->
+      <div class="pro-tip reveal">
+        <div class="pro-tip-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#CA8A04" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+          Pro Tip
+        </div>
+        <p>
+          On <strong>both strokes</strong>, power comes from a <strong>kinetic chain</strong> — legs push off the ground, hips rotate, core engages, shoulder drives through, and the arm follows. Never use just your arm.
+          Use the <strong>Continental grip</strong> for all serves and volleys. Experiment with Eastern or Semi-Western grips on groundstrokes for more topspin.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       FOOTER
+  ══════════════════════════════════ -->
+  <footer>
+    <div class="container">
+      <div class="footer-brand">Tourtle Tennis</div>
+      <p class="footer-sub">A complete tennis reference — court, rules, scoring, serve &amp; technique.</p>
+      <p class="footer-credit">Built with UI/UX Pro Max Skill · Pink Glassmorphism · Inter typeface</p>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════
+       JAVASCRIPT
+  ══════════════════════════════════ -->
+  <script>
+    'use strict';
+
+    /* ── Hamburger ── */
+    const hamburger = document.getElementById('hamburger');
+    const drawer    = document.getElementById('mobile-drawer');
+
+    hamburger.addEventListener('click', () => {
+      const open = drawer.classList.toggle('open');
+      hamburger.classList.toggle('open', open);
+      hamburger.setAttribute('aria-expanded', String(open));
+    });
+
+    drawer.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        drawer.classList.remove('open');
+        hamburger.classList.remove('open');
+        hamburger.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    /* ── Scroll reveal ── */
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          revealObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
+
+    reveals.forEach(el => revealObserver.observe(el));
+
+    /* ── Active nav link via scroll ── */
+    const sections  = document.querySelectorAll('section[id]');
+    const navAnchors = document.querySelectorAll('.nav-links a');
+
+    const activeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navAnchors.forEach(a => a.classList.remove('active'));
+          const match = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+          if (match) match.classList.add('active');
+        }
+      });
+    }, { threshold: 0.45 });
+
+    sections.forEach(s => activeObserver.observe(s));
+
+    /* ── Reduced motion: pause orb animation ── */
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('.orb').forEach(o => o.style.animation = 'none');
+    }
+  </script>
+
+</body>
+</html>
