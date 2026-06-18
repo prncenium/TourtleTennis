@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import Navbar         from './components/Navbar.jsx';
 import Footer         from './components/Footer.jsx';
+import TennisChatbot  from './components/TennisChatbot.jsx';
 
 import Home           from './pages/Home.jsx';
 import CourtPage      from './pages/CourtPage.jsx';
@@ -55,6 +56,8 @@ export default function App() {
       </main>
 
       <Footer />
+
+      <TennisChatbot />
     </BrowserRouter>
   );
 }

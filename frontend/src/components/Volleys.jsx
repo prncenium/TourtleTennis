@@ -1,28 +1,56 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFetch } from '../hooks/useFetch.js';
 
 const DIFFICULTY_LABEL = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 const DIFFICULTY_COLOR = { beginner: 'green', intermediate: 'amber', advanced: 'red' };
 const CATEGORY_ICON = { standard: NetIcon, aggressive: FistIcon, defensive: ShieldIcon, specialty: StarIcon };
 
-/* ── Volley image URLs ──────────────────────────────────────────────────
-   Replace '' with a real Cloudinary URL when ready.
-   Keys match the volley name from the API (lowercase, spaces → hyphen).    */
-const VOLLEY_IMGS = {
-  'forehand-volley':  '',
-  'backhand-volley':  '',
-  'punch-volley':     '',
-  'drop-volley':      '',
-  'drive-volley':     '',
-  'half-volley':      '',
-  'lob-volley':       '',
-  'reflex-volley':    '',
+/* The dedicated "front" image per volley type, keyed by exact backend `name` */
+const SPECIFIC_IMAGE = {
+  'Forehand Volley': 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781814826/forehandV_xd6yaj.png',
+  'Backhand Volley': 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781814826/backhandV_ngme0j.png',
+  'Punch Volley':    'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781814828/punchV_mcnrjm.png',
+  'Drop Volley':     'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781814826/dropV_kkhc79.png',
+  'Half-Volley':     'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781814824/halfV_j3ahd7.png',
+  'Swinging Volley': 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781814826/swingingV_fmgxof.png',
+  'Drive Volley':    'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781814828/driveV_wguyha.png',
+  'Overhead Smash':  'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781814826/overheadSmashV_rykejz.png',
 };
+
+/* 3 generic supporting poses, shared by every card as its other 3 views */
+const GENERIC_POSES = [
+  'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781386910/ReadyPosition_ni4nnl.png',
+  'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781386911/Compact_2_gwjccy.png',
+  'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781386910/Contact_3_m8sjs9.png',
+];
+
+/* Every card's own 4 images: its specific "front" shot first, then the 3 generic poses */
+function imagesFor(name) {
+  return [SPECIFIC_IMAGE[name], ...GENERIC_POSES];
+}
+
+const MOBILE_QUERY = '(max-width: 480px)';
+const CARDS_PER_PAGE = 4;
 
 export default function Volleys() {
   const { data: volleys, loading } = useFetch('/api/volleys');
   const ref = useRef(null);
+  /* zoomed: { name, index } | null — toggles only through that one volley's own 4 images */
+  const [zoomed, setZoomed] = useState(null);
 
+  /* Mobile-only pagination: 4 cards per page, only on phone-width screens */
+  const [isMobile, setIsMobile] = useState(false);
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_QUERY);
+    setIsMobile(mq.matches);
+    const onChange = (e) => { setIsMobile(e.matches); setPage(0); };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  /* Section reveal */
   useEffect(() => {
     if (!ref.current) return;
     const obs = new IntersectionObserver(
@@ -33,8 +61,88 @@ export default function Volleys() {
     return () => obs.disconnect();
   }, []);
 
+  const allVolleys = volleys ?? [];
+  const pageCount = Math.ceil(allVolleys.length / CARDS_PER_PAGE);
+  const visibleVolleys = isMobile
+    ? allVolleys.slice(page * CARDS_PER_PAGE, page * CARDS_PER_PAGE + CARDS_PER_PAGE)
+    : allVolleys;
+
+  /* Lightbox: ESC + arrow keys — only cycles within the zoomed card's own 4 images */
+  useEffect(() => {
+    if (!zoomed) return;
+    const len = imagesFor(zoomed.name).length;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setZoomed(null);
+      if (e.key === 'ArrowRight') setZoomed(z => ({ ...z, index: (z.index + 1) % len }));
+      if (e.key === 'ArrowLeft')  setZoomed(z => ({ ...z, index: (z.index - 1 + len) % len }));
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [zoomed]);
+
+  const zoomedImages = zoomed ? imagesFor(zoomed.name) : null;
+
   return (
     <section id="volleys">
+
+      {/* ── Zoom lightbox — toggles between this one volley's own 4 images ── */}
+      {zoomed && (
+        <div
+          className="grip-zoom-backdrop"
+          onClick={() => setZoomed(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Zoomed volley image"
+        >
+          <div className="grip-zoom-panel" onClick={e => e.stopPropagation()}>
+            <button className="grip-zoom-close" onClick={() => setZoomed(null)} aria-label="Close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="18" height="18">
+                <line x1="18" y1="6"  x2="6"  y2="18"/>
+                <line x1="6"  y1="6"  x2="18" y2="18"/>
+              </svg>
+            </button>
+
+            <button
+              className="volley-zoom-nav prev"
+              onClick={() => setZoomed(z => ({ ...z, index: (z.index - 1 + zoomedImages.length) % zoomedImages.length }))}
+              aria-label="Previous image"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20">
+                <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+
+            <img
+              src={zoomedImages[zoomed.index]}
+              alt={`${zoomed.name} — view ${zoomed.index + 1}`}
+              className="grip-zoom-img"
+            />
+
+            <button
+              className="volley-zoom-nav next"
+              onClick={() => setZoomed(z => ({ ...z, index: (z.index + 1) % zoomedImages.length }))}
+              aria-label="Next image"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20">
+                <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+
+            <p className="grip-zoom-label">{zoomed.name} — {zoomed.index + 1} of {zoomedImages.length}</p>
+
+            <div className="volley-zoom-dots">
+              {zoomedImages.map((_, i) => (
+                <span
+                  key={i}
+                  className={`volley-zoom-dot ${i === zoomed.index ? 'active' : ''}`}
+                  onClick={() => setZoomed(z => ({ ...z, index: i }))}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="container">
 
         <div className="section-head reveal" ref={ref}>
@@ -49,7 +157,7 @@ export default function Volleys() {
         <div className="glass volley-overview">
           <img
             src="PLACEHOLDER_LINK"
-            alt="Diagram showing Punch Volley, Drive Volley, Drop Volley, and Reflex Volley trajectories with player silhouettes and court layout — sourced from Types of volley PDF"
+            alt="Diagram showing Punch Volley, Drive Volley, Drop Volley, and Reflex Volley trajectories with player silhouettes and court layout"
             className="glass-image volley-diagram-img"
             loading="lazy"
           />
@@ -58,18 +166,56 @@ export default function Volleys() {
           </p>
         </div>
 
-        {/* 8 volley cards */}
+        {/* 8 volley cards — paginated 4-at-a-time on mobile only */}
         <div className="volley-grid">
           {loading
             ? Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="volley-card skeleton" style={{ minHeight: 200 }} />
               ))
-            : (volleys ?? []).map(v => {
-                const imgKey = v.name.toLowerCase().replace(/\s+/g, '-');
-                return <VolleyCard key={v._id} volley={v} img={VOLLEY_IMGS[imgKey] || ''} />;
-              })
+            : visibleVolleys.map((v) => (
+                <VolleyCard
+                  key={v._id}
+                  volley={v}
+                  onZoom={(index) => setZoomed({ name: v.name, index })}
+                />
+              ))
           }
         </div>
+
+        {/* Mobile-only pagination */}
+        {isMobile && !loading && pageCount > 1 && (
+          <div className="volley-pagination" role="navigation" aria-label="Volley cards pagination">
+            <button
+              className="volley-pagination-arrow"
+              onClick={() => setPage(p => Math.max(p - 1, 0))}
+              disabled={page === 0}
+              aria-label="Previous volleys"
+            >
+              <PageArrowIcon />
+            </button>
+
+            <div className="volley-pagination-dots">
+              {Array.from({ length: pageCount }).map((_, i) => (
+                <button
+                  key={i}
+                  className={`volley-pagination-dot ${i === page ? 'active' : ''}`}
+                  onClick={() => setPage(i)}
+                  aria-label={`Go to page ${i + 1}`}
+                  aria-current={i === page}
+                />
+              ))}
+            </div>
+
+            <button
+              className="volley-pagination-arrow next"
+              onClick={() => setPage(p => Math.min(p + 1, pageCount - 1))}
+              disabled={page === pageCount - 1}
+              aria-label="Next volleys"
+            >
+              <PageArrowIcon />
+            </button>
+          </div>
+        )}
 
         {/* pro tip */}
         <div className="pro-tip" style={{ marginTop: 32 }}>
@@ -91,20 +237,61 @@ export default function Volleys() {
   );
 }
 
-/* ─ VolleyCard ─ */
-function VolleyCard({ volley, img }) {
+/* ─ VolleyCard ─ shows its own front image by default; hovering cycles through
+   that card's 4 images (front + 3 generic poses); resets to front on mouse-leave. */
+function VolleyCard({ volley, onZoom }) {
   const Icon = CATEGORY_ICON[volley.category] ?? NetIcon;
   const diffColor = DIFFICULTY_COLOR[volley.difficulty] ?? 'default';
+  const images = imagesFor(volley.name);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const intervalRef = useRef(null);
+
+  const startCycle = () => {
+    if (intervalRef.current) return;
+    intervalRef.current = setInterval(() => {
+      setActiveIdx(i => (i + 1) % images.length);
+    }, 900);
+  };
+  const stopCycle = () => {
+    clearInterval(intervalRef.current);
+    intervalRef.current = null;
+    setActiveIdx(0);
+  };
+
+  useEffect(() => () => clearInterval(intervalRef.current), []);
+
+  const alt = `${volley.name} — view ${activeIdx + 1}`;
 
   return (
     <div className="volley-card">
 
-      {/* ── Image strip (real img or placeholder) ── */}
-      <div className="volley-img-strip">
-        {img
-          ? <img src={img} alt={`${volley.name} technique`} loading="lazy" className="volley-img" />
-          : <VolleyImgPlaceholder name={volley.name} />
-        }
+      <div
+        className="volley-img-strip volley-img-clickable"
+        onMouseEnter={startCycle}
+        onMouseLeave={stopCycle}
+        onClick={() => onZoom(activeIdx)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={e => e.key === 'Enter' && onZoom(activeIdx)}
+        aria-label={`Zoom: ${alt}`}
+      >
+        <img src={images[activeIdx]} alt={alt} loading="lazy" className="volley-img" />
+
+        <div className="volley-img-dots" aria-hidden="true">
+          {images.map((_, i) => (
+            <span key={i} className={`volley-img-dot ${i === activeIdx ? 'active' : ''}`} />
+          ))}
+        </div>
+
+        <div className="volley-zoom-hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" width="24" height="24">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M21 21l-4.35-4.35"/>
+            <line x1="11" y1="8" x2="11" y2="14"/>
+            <line x1="8"  y1="11" x2="14" y2="11"/>
+          </svg>
+          <span>Click to zoom</span>
+        </div>
       </div>
 
       {/* ── Card body ── */}
@@ -124,22 +311,6 @@ function VolleyCard({ volley, img }) {
         </ul>
       </div>
 
-    </div>
-  );
-}
-
-/* Styled CSS-only placeholder shown until a real URL is provided */
-function VolleyImgPlaceholder({ name }) {
-  return (
-    <div className="volley-img-placeholder">
-      <svg viewBox="0 0 48 48" width="38" height="38" fill="none" aria-hidden="true">
-        <circle cx="24" cy="24" r="22" stroke="rgba(219,39,119,.35)" strokeWidth="2" strokeDasharray="5 3" />
-        <circle cx="24" cy="24" r="10" stroke="rgba(219,39,119,.45)" strokeWidth="1.8" />
-        <path d="M8 24 Q24 10 40 24" stroke="rgba(219,39,119,.4)" strokeWidth="1.6" fill="none" />
-        <path d="M8 24 Q24 38 40 24" stroke="rgba(219,39,119,.4)" strokeWidth="1.6" fill="none" />
-      </svg>
-      <span className="volley-ph-label">{name}</span>
-      <span className="volley-ph-sub">Image coming soon</span>
     </div>
   );
 }
@@ -192,6 +363,14 @@ function CheckIcon() {
     <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }}>
       <circle cx="8" cy="8" r="7" fill="rgba(219,39,119,.12)" />
       <path d="M5 8l2 2 4-4" stroke="#DB2777" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function PageArrowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="16" height="16">
+      <path d="M15 18l-6-6 6-6" />
     </svg>
   );
 }

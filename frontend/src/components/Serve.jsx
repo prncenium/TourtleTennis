@@ -27,16 +27,12 @@ export default function Serve() {
     return () => obs.disconnect();
   }, []);
 
-  /* Lightbox: ESC to close + body scroll lock */
+  /* Lightbox: ESC to close — page stays scrollable while zoomed in */
   useEffect(() => {
     if (!zoomedImg) return;
     const onKey = (e) => { if (e.key === 'Escape') setZoomedImg(null); };
     document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [zoomedImg]);
 
   const grip      = (steps ?? []).filter(s => s.category === 'grip');
@@ -98,13 +94,34 @@ export default function Serve() {
                 Service Direction &amp; Court Sides
               </h3>
 
-              <div className="serve-direction-wrap">
+              <div
+                className="serve-direction-wrap bh-img-zoom-wrap"
+                onClick={() => setZoomedImg({
+                  src: 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781217861/Screenshot_2026-06-12_041321_knz0gx.png',
+                  alt: 'Service direction and court sides diagram'
+                })}
+                role="button" tabIndex={0}
+                onKeyDown={e => e.key === 'Enter' && setZoomedImg({
+                  src: 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781217861/Screenshot_2026-06-12_041321_knz0gx.png',
+                  alt: 'Service direction and court sides diagram'
+                })}
+                aria-label="Zoom in: Service direction diagram"
+              >
                 <img
                   src="https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781217861/Screenshot_2026-06-12_041321_knz0gx.png"
                   alt="Service direction and court sides diagram"
                   style={{ width: '100%', borderRadius: 10, display: 'block' }}
                   loading="lazy"
                 />
+                <div className="fh-zoom-hint" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" width="28" height="28">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="M21 21l-4.35-4.35"/>
+                    <line x1="11" y1="8" x2="11" y2="14"/>
+                    <line x1="8"  y1="11" x2="14" y2="11"/>
+                  </svg>
+                  <span>Click to zoom</span>
+                </div>
               </div>
 
               <div className="step-list">

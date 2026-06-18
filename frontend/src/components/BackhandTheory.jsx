@@ -20,16 +20,12 @@ export default function BackhandTheory() {
     return () => obs.disconnect();
   }, []);
 
-  /* Lightbox: ESC + scroll lock */
+  /* Lightbox: ESC to close — page stays scrollable while zoomed in */
   useEffect(() => {
     if (!zoomedImg) return;
     const onKey = (e) => { if (e.key === 'Escape') setZoomedImg(null); };
     document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [zoomedImg]);
 
   const twoHanded  = (steps ?? []).filter(s => s.variant === 'two-handed');
@@ -138,12 +134,36 @@ export default function BackhandTheory() {
               </div>
             )}
             {activeTab === 'one-handed' && (
-              <img
-                src="PLACEHOLDER_LINK"
-                alt="One-handed backhand grip showing Eastern backhand grip with the index finger knuckle on bevel 1"
-                className="glass-image theory-img"
-                loading="lazy"
-              />
+              <div
+                className="bh-img-zoom-wrap"
+                onClick={() => setZoomedImg({
+                  src: 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781333930/Gemini_Generated_Image_6ft4b96ft4b96ft4_qsgltj.png',
+                  alt: 'One-handed backhand grip — Eastern backhand, index finger knuckle on bevel 1'
+                })}
+                role="button" tabIndex={0}
+                onKeyDown={e => e.key === 'Enter' && setZoomedImg({
+                  src: 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781333930/Gemini_Generated_Image_6ft4b96ft4b96ft4_qsgltj.png',
+                  alt: 'One-handed backhand grip — Eastern backhand, index finger knuckle on bevel 1'
+                })}
+                aria-label="Zoom in: One-handed grip diagram"
+              >
+                <img
+                  src="https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781333930/Gemini_Generated_Image_6ft4b96ft4b96ft4_qsgltj.png"
+                  alt="One-handed backhand grip showing Eastern backhand grip with the index finger knuckle on bevel 1"
+                  className="glass-image theory-img"
+                  style={{ objectFit: 'contain', background: 'rgba(248,230,236,.35)' }}
+                  loading="lazy"
+                />
+                <div className="fh-zoom-hint" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" width="28" height="28">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="M21 21l-4.35-4.35"/>
+                    <line x1="11" y1="8" x2="11" y2="14"/>
+                    <line x1="8"  y1="11" x2="14" y2="11"/>
+                  </svg>
+                  <span>Click to zoom</span>
+                </div>
+              </div>
             )}
 
             {activeTab === 'two-handed' ? (

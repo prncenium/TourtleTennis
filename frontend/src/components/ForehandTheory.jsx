@@ -37,16 +37,12 @@ export default function ForehandTheory() {
     return () => obs.disconnect();
   }, []);
 
-  /* Lightbox: ESC + body scroll lock */
+  /* Lightbox: ESC to close — page stays scrollable while zoomed in */
   useEffect(() => {
     if (!zoomedImg) return;
     const onKey = (e) => { if (e.key === 'Escape') setZoomedImg(null); };
     document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [zoomedImg]);
 
   return (

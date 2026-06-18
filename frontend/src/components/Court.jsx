@@ -16,21 +16,15 @@ export default function Court() {
     return () => obs.disconnect();
   }, []);
 
-  const [view, setView] = useState('3d');
+  const [view, setView] = useState('diagram');
   const [diagModal, setDiagModal] = useState(false);
 
-  /* Close modal on ESC */
+  /* Close modal on ESC — page stays scrollable while the modal is open */
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') setDiagModal(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-
-  /* Lock body scroll when modal is open */
-  useEffect(() => {
-    document.body.style.overflow = diagModal ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [diagModal]);
 
   return (
     <section id="court">
@@ -54,21 +48,21 @@ export default function Court() {
             <div className="court-toggle" role="tablist">
               <button
                 role="tab"
-                aria-selected={view === '3d'}
-                className={`court-toggle-btn ${view === '3d' ? 'active' : ''}`}
-                onClick={() => setView('3d')}
-              >
-                <CubeIcon />
-                3D Model
-              </button>
-              <button
-                role="tab"
                 aria-selected={view === 'diagram'}
                 className={`court-toggle-btn ${view === 'diagram' ? 'active' : ''}`}
                 onClick={() => setView('diagram')}
               >
                 <DiagramIcon />
                 Diagram
+              </button>
+              <button
+                role="tab"
+                aria-selected={view === '3d'}
+                className={`court-toggle-btn ${view === '3d' ? 'active' : ''}`}
+                onClick={() => setView('3d')}
+              >
+                <CubeIcon />
+                3D Model
               </button>
             </div>
 
@@ -88,9 +82,7 @@ export default function Court() {
 
           {/* Viewer area */}
           <div className="court-viewer-area">
-            {view === '3d' ? (
-              <ModelViewer3D />
-            ) : (
+            {view === 'diagram' ? (
               <div
                 className="court-svg-box court-svg-clickable"
                 onClick={() => setDiagModal(true)}
@@ -102,6 +94,8 @@ export default function Court() {
                 <CourtDiagramSVG />
                 <div className="court-svg-hint"><ExpandIcon /> Click to expand</div>
               </div>
+            ) : (
+              <ModelViewer3D />
             )}
           </div>
 
@@ -118,7 +112,7 @@ export default function Court() {
                 </button>
               </div>
               <div className="diag-modal-body">
-                <CourtDiagramSVG />
+                <CourtDiagramSVG maxHeight="70vh" />
               </div>
             </div>
           </div>
@@ -214,7 +208,7 @@ function CloseIcon() {
 }
 
 /* ── SVG Diagram (Diagram View) ── */
-function CourtDiagramSVG() {
+function CourtDiagramSVG({ maxHeight = 560 }) {
   /* Colour tokens — readable on the dark viewer background */
   const CLN  = 'rgba(255,255,255,0.92)'; // court lines (white)
   const CTXT = 'rgba(255,255,255,0.85)'; // zone labels
@@ -225,7 +219,7 @@ function CourtDiagramSVG() {
   return (
     <svg viewBox="22 4 636 418" fill="none" role="img"
       aria-label="Tennis court top-down diagram with all dimensions labelled"
-      style={{ width:'100%', height:'auto', maxHeight:440 }}>
+      style={{ width:'100%', height:'auto', maxHeight }}>
 
       <defs>
         {/* Arrow heads — sky-blue to match dimension lines */}

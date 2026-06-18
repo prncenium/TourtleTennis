@@ -20,7 +20,11 @@ export default function Navbar() {
     <>
       <nav className="nav-bar" role="navigation" aria-label="Main navigation">
         <Link to="/" className="nav-logo" aria-label="Tourtle Tennis home" onClick={close}>
-          <RacketIcon />
+          <img
+            src="https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781816202/edited-photo_u8ia4l.png"
+            alt=""
+            className="nav-logo-img"
+          />
           Tourtle Tennis
         </Link>
 
@@ -72,17 +76,3 @@ export default function Navbar() {
   );
 }
 
-function RacketIcon() {
-  return (
-    <svg viewBox="0 0 28 28" fill="none" width="26" height="26" aria-hidden="true">
-      <circle cx="11" cy="11" r="9" stroke="#DB2777" strokeWidth="2.2" />
-      <line x1="5.5"  y1="11"   x2="16.5" y2="11"   stroke="#DB2777" strokeWidth="1.4" />
-      <line x1="11"   y1="5.5"  x2="11"   y2="16.5"  stroke="#DB2777" strokeWidth="1.4" />
-      <line x1="7.5"  y1="7.5"  x2="7.5"  y2="14.5"  stroke="#DB2777" strokeWidth="1.2" />
-      <line x1="14.5" y1="7.5"  x2="14.5" y2="14.5"  stroke="#DB2777" strokeWidth="1.2" />
-      <line x1="5.5"  y1="7.5"  x2="16.5" y2="7.5"   stroke="#DB2777" strokeWidth="1.2" />
-      <line x1="5.5"  y1="14.5" x2="16.5" y2="14.5"  stroke="#DB2777" strokeWidth="1.2" />
-      <line x1="18.5" y1="18.5" x2="25"   y2="25"    stroke="#DB2777" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
-  );
-}

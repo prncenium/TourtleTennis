@@ -26,6 +26,7 @@ app.use('/api/scoring',    require('./routes/scoring'));
 app.use('/api/volleys',    require('./routes/volleys'));
 app.use('/api/forehand',   require('./routes/forehand'));
 app.use('/api/backhand',   require('./routes/backhand'));
+app.use('/api/chat',       require('./routes/chat'));
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 

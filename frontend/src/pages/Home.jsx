@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import TennisCourt3D from '../components/TennisCourt3D.jsx';
+import HeroCharacterCard from '../components/HeroCharacterCard.jsx';
 import TennisDecor from '../components/TennisDecor.jsx';
+import IntroSplash from '../components/IntroSplash.jsx';
 
 const TOPICS = [
   {
@@ -72,6 +73,7 @@ const TOPICS = [
 export default function Home() {
   return (
     <div className="home-page">
+      <IntroSplash />
       <TennisDecor />
 
       {/* ── Hero ── */}
@@ -98,11 +100,9 @@ export default function Home() {
               </a>
             </div>
 
-            <div className="hero-court home-court-wrap" aria-label="Interactive 3D tennis court">
-              <div style={{ position:'absolute', inset:0, borderRadius:'inherit', overflow:'hidden' }}>
-                <TennisCourt3D />
-              </div>
-              <div className="hero-court-badge">Move cursor to rotate</div>
+            <div className="hero-court home-court-wrap" aria-label="Tourtle, the Tourtle Tennis mascot">
+              <HeroCharacterCard />
+              <div className="hero-court-badge">Meet Tourtle</div>
             </div>
 
           </div>

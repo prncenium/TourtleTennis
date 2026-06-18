@@ -2,9 +2,23 @@
    Uses position:fixed so it works consistently across all pages.
    Reuses CSS keyframes: rfdFloat, crossX, crossBounceY, crossShadow */
 
+const TURTLE_IMG = 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781816202/edited-photo_u8ia4l.png';
+
 export default function TennisDecor() {
+  /* Picks a side fresh on every mount — i.e. every page load / navigation */
+  const side = Math.random() < 0.5 ? 'left' : 'right';
+
   return (
     <>
+      {/* ── Mascot in the margin — randomly left or right per page ── */}
+      <img
+        src={TURTLE_IMG}
+        alt=""
+        aria-hidden="true"
+        className="tourtle-decor"
+        style={{ [side]: '1.4%', top: `${18 + Math.random() * 55}%` }}
+      />
+
       {/* ── Margin rackets + balls ── */}
       <div className="page-decor" aria-hidden="true">
         {/* LEFT — rackets */}
