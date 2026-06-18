@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFetch } from '../hooks/useFetch.js';
 import ModelViewer3D from './ModelViewer3D.jsx';
+import { useAnchoredZoom, originFromEvent } from '../hooks/useAnchoredZoom.js';
 
 export default function Court() {
   const { data: dims, loading } = useFetch('/api/court');
@@ -17,11 +18,12 @@ export default function Court() {
   }, []);
 
   const [view, setView] = useState('diagram');
-  const [diagModal, setDiagModal] = useState(false);
+  const [diagModal, setDiagModal] = useState(null); // null | { x, y }
+  const { panelRef, style: diagPanelStyle } = useAnchoredZoom(diagModal);
 
   /* Close modal on ESC — page stays scrollable while the modal is open */
   useEffect(() => {
-    const onKey = e => { if (e.key === 'Escape') setDiagModal(false); };
+    const onKey = e => { if (e.key === 'Escape') setDiagModal(null); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -74,7 +76,7 @@ export default function Court() {
               </div>
             )}
             {view === 'diagram' && (
-              <button className="court-expand-btn" onClick={() => setDiagModal(true)} aria-label="Expand diagram">
+              <button className="court-expand-btn" onClick={e => setDiagModal(originFromEvent(e))} aria-label="Expand diagram">
                 <ExpandIcon /> Full View
               </button>
             )}
@@ -85,11 +87,11 @@ export default function Court() {
             {view === 'diagram' ? (
               <div
                 className="court-svg-box court-svg-clickable"
-                onClick={() => setDiagModal(true)}
+                onClick={e => setDiagModal(originFromEvent(e))}
                 role="button"
                 tabIndex={0}
                 aria-label="Click to expand diagram"
-                onKeyDown={e => e.key === 'Enter' && setDiagModal(true)}
+                onKeyDown={e => e.key === 'Enter' && setDiagModal(originFromEvent(e))}
               >
                 <CourtDiagramSVG />
                 <div className="court-svg-hint"><ExpandIcon /> Click to expand</div>
@@ -103,11 +105,11 @@ export default function Court() {
 
         {/* ── Diagram Modal ── */}
         {diagModal && (
-          <div className="diag-modal-backdrop" onClick={() => setDiagModal(false)} role="dialog" aria-modal="true">
-            <div className="diag-modal-panel" onClick={e => e.stopPropagation()}>
+          <div className="diag-modal-backdrop" onClick={() => setDiagModal(null)} role="dialog" aria-modal="true">
+            <div ref={panelRef} className="diag-modal-panel" style={diagPanelStyle} onClick={e => e.stopPropagation()}>
               <div className="diag-modal-header">
                 <span className="diag-modal-title">Court Dimensions — Full View</span>
-                <button className="diag-modal-close" onClick={() => setDiagModal(false)} aria-label="Close">
+                <button className="diag-modal-close" onClick={() => setDiagModal(null)} aria-label="Close">
                   <CloseIcon />
                 </button>
               </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFetch } from '../hooks/useFetch.js';
+import { useAnchoredZoom, originFromEvent } from '../hooks/useAnchoredZoom.js';
 
 const DIFFICULTY_LABEL = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 const DIFFICULTY_COLOR = { beginner: 'green', intermediate: 'amber', advanced: 'red' };
@@ -35,8 +36,9 @@ const CARDS_PER_PAGE = 4;
 export default function Volleys() {
   const { data: volleys, loading } = useFetch('/api/volleys');
   const ref = useRef(null);
-  /* zoomed: { name, index } | null — toggles only through that one volley's own 4 images */
+  /* zoomed: { name, index, x, y } | null — toggles only through that one volley's own 4 images */
   const [zoomed, setZoomed] = useState(null);
+  const { panelRef, style: zoomPanelStyle } = useAnchoredZoom(zoomed);
 
   /* Mobile-only pagination: 4 cards per page, only on phone-width screens */
   const [isMobile, setIsMobile] = useState(false);
@@ -94,7 +96,7 @@ export default function Volleys() {
           aria-modal="true"
           aria-label="Zoomed volley image"
         >
-          <div className="grip-zoom-panel" onClick={e => e.stopPropagation()}>
+          <div ref={panelRef} className="grip-zoom-panel" style={zoomPanelStyle} onClick={e => e.stopPropagation()}>
             <button className="grip-zoom-close" onClick={() => setZoomed(null)} aria-label="Close">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="18" height="18">
                 <line x1="18" y1="6"  x2="6"  y2="18"/>
@@ -153,19 +155,6 @@ export default function Volleys() {
           </p>
         </div>
 
-        {/* overview image strip */}
-        <div className="glass volley-overview">
-          <img
-            src="PLACEHOLDER_LINK"
-            alt="Diagram showing Punch Volley, Drive Volley, Drop Volley, and Reflex Volley trajectories with player silhouettes and court layout"
-            className="glass-image volley-diagram-img"
-            loading="lazy"
-          />
-          <p className="volley-diagram-caption">
-            Net play is about placement, touch, and reading your opponent — not raw power.
-          </p>
-        </div>
-
         {/* 8 volley cards — paginated 4-at-a-time on mobile only */}
         <div className="volley-grid">
           {loading
@@ -176,7 +165,7 @@ export default function Volleys() {
                 <VolleyCard
                   key={v._id}
                   volley={v}
-                  onZoom={(index) => setZoomed({ name: v.name, index })}
+                  onZoom={(index, e) => setZoomed({ name: v.name, index, ...originFromEvent(e) })}
                 />
               ))
           }
@@ -269,10 +258,10 @@ function VolleyCard({ volley, onZoom }) {
         className="volley-img-strip volley-img-clickable"
         onMouseEnter={startCycle}
         onMouseLeave={stopCycle}
-        onClick={() => onZoom(activeIdx)}
+        onClick={e => onZoom(activeIdx, e)}
         role="button"
         tabIndex={0}
-        onKeyDown={e => e.key === 'Enter' && onZoom(activeIdx)}
+        onKeyDown={e => e.key === 'Enter' && onZoom(activeIdx, e)}
         aria-label={`Zoom: ${alt}`}
       >
         <img src={images[activeIdx]} alt={alt} loading="lazy" className="volley-img" />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFetch } from '../hooks/useFetch.js';
+import { useAnchoredZoom, originFromEvent } from '../hooks/useAnchoredZoom.js';
 
 /* Bottom posture card — same girl-with-racket image for both tabs */
 const POSTURE_IMG = 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781267903/Gemini_Generated_Image_gi8o13gi8o13gi8o_rfqu59.png';
@@ -8,7 +9,8 @@ export default function BackhandTheory() {
   const { data: steps, loading } = useFetch('/api/backhand');
   const ref = useRef(null);
   const [activeTab, setActiveTab] = useState('two-handed');
-  const [zoomedImg, setZoomedImg] = useState(null); // { src, alt } | null
+  const [zoomedImg, setZoomedImg] = useState(null); // { src, alt, x, y } | null
+  const { panelRef, style: zoomPanelStyle } = useAnchoredZoom(zoomedImg);
 
   useEffect(() => {
     if (!ref.current) return;
@@ -47,7 +49,7 @@ export default function BackhandTheory() {
           aria-modal="true"
           aria-label="Zoomed backhand image"
         >
-          <div className="grip-zoom-panel" onClick={e => e.stopPropagation()}>
+          <div ref={panelRef} className="grip-zoom-panel" style={zoomPanelStyle} onClick={e => e.stopPropagation()}>
             <button className="grip-zoom-close" onClick={() => setZoomedImg(null)} aria-label="Close">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="18" height="18">
                 <line x1="18" y1="6"  x2="6"  y2="18"/>
@@ -104,14 +106,16 @@ export default function BackhandTheory() {
             {activeTab === 'two-handed' && (
               <div
                 className="bh-img-zoom-wrap"
-                onClick={() => setZoomedImg({
+                onClick={e => setZoomedImg({
                   src: 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781300526/Gemini_Generated_Image_115ltg115ltg115l_kdmc8p.png',
-                  alt: 'Two-handed backhand grip — both hands on racquet'
+                  alt: 'Two-handed backhand grip — both hands on racquet',
+                  ...originFromEvent(e),
                 })}
                 role="button" tabIndex={0}
                 onKeyDown={e => e.key === 'Enter' && setZoomedImg({
                   src: 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781300526/Gemini_Generated_Image_115ltg115ltg115l_kdmc8p.png',
-                  alt: 'Two-handed backhand grip — both hands on racquet'
+                  alt: 'Two-handed backhand grip — both hands on racquet',
+                  ...originFromEvent(e),
                 })}
                 aria-label="Zoom in: Two-handed grip diagram"
               >
@@ -136,14 +140,16 @@ export default function BackhandTheory() {
             {activeTab === 'one-handed' && (
               <div
                 className="bh-img-zoom-wrap"
-                onClick={() => setZoomedImg({
+                onClick={e => setZoomedImg({
                   src: 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781333930/Gemini_Generated_Image_6ft4b96ft4b96ft4_qsgltj.png',
-                  alt: 'One-handed backhand grip — Eastern backhand, index finger knuckle on bevel 1'
+                  alt: 'One-handed backhand grip — Eastern backhand, index finger knuckle on bevel 1',
+                  ...originFromEvent(e),
                 })}
                 role="button" tabIndex={0}
                 onKeyDown={e => e.key === 'Enter' && setZoomedImg({
                   src: 'https://res.cloudinary.com/dbtfi1rbi/image/upload/v1781333930/Gemini_Generated_Image_6ft4b96ft4b96ft4_qsgltj.png',
-                  alt: 'One-handed backhand grip — Eastern backhand, index finger knuckle on bevel 1'
+                  alt: 'One-handed backhand grip — Eastern backhand, index finger knuckle on bevel 1',
+                  ...originFromEvent(e),
                 })}
                 aria-label="Zoom in: One-handed grip diagram"
               >
@@ -224,10 +230,10 @@ export default function BackhandTheory() {
             <div className="glass theory-img-card">
               <div
                 className="bh-img-zoom-wrap"
-                onClick={() => setZoomedImg({ src: currentImg, alt: currentAlt })}
+                onClick={e => setZoomedImg({ src: currentImg, alt: currentAlt, ...originFromEvent(e) })}
                 role="button"
                 tabIndex={0}
-                onKeyDown={e => e.key === 'Enter' && setZoomedImg({ src: currentImg, alt: currentAlt })}
+                onKeyDown={e => e.key === 'Enter' && setZoomedImg({ src: currentImg, alt: currentAlt, ...originFromEvent(e) })}
                 aria-label={`Zoom in: ${currentAlt}`}
               >
                 <img

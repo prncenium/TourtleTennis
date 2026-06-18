@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFetch } from '../hooks/useFetch.js';
+import { useAnchoredZoom, originFromEvent } from '../hooks/useAnchoredZoom.js';
 
 const GRIP_OPTIONS = [
   {
@@ -25,7 +26,8 @@ const GRIP_OPTIONS = [
 export default function ForehandTheory() {
   const { data: steps, loading } = useFetch('/api/forehand');
   const ref = useRef(null);
-  const [zoomedImg, setZoomedImg] = useState(null); // { src, alt } | null
+  const [zoomedImg, setZoomedImg] = useState(null); // { src, alt, x, y } | null
+  const { panelRef, style: zoomPanelStyle } = useAnchoredZoom(zoomedImg);
 
   useEffect(() => {
     if (!ref.current) return;
@@ -55,7 +57,7 @@ export default function ForehandTheory() {
           aria-modal="true"
           aria-label="Zoomed grip image"
         >
-          <div className="grip-zoom-panel" onClick={e => e.stopPropagation()}>
+          <div ref={panelRef} className="grip-zoom-panel" style={zoomPanelStyle} onClick={e => e.stopPropagation()}>
             <button className="grip-zoom-close" onClick={() => setZoomedImg(null)} aria-label="Close">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="18" height="18">
                 <line x1="18" y1="6"  x2="6"  y2="18"/>
@@ -93,10 +95,10 @@ export default function ForehandTheory() {
                 <div
                   className="fh-grip-card"
                   key={g.name}
-                  onClick={() => setZoomedImg({ src: g.img, alt: g.name })}
+                  onClick={e => setZoomedImg({ src: g.img, alt: g.name, ...originFromEvent(e) })}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={e => e.key === 'Enter' && setZoomedImg({ src: g.img, alt: g.name })}
+                  onKeyDown={e => e.key === 'Enter' && setZoomedImg({ src: g.img, alt: g.name, ...originFromEvent(e) })}
                   aria-label={`Zoom in: ${g.name}`}
                 >
                   <div className="fh-grip-img">

@@ -720,8 +720,6 @@ body:has(#scoring) .page-cross-ball { display:none; }
 .grip-zoom-backdrop {
   position:fixed; inset:0; z-index:9000;
   background:rgba(0,0,0,.82); backdrop-filter:blur(6px);
-  display:flex; align-items:center; justify-content:center;
-  padding:20px;
   overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
   animation:gripZoomIn .22s ease both;
@@ -732,16 +730,19 @@ body:has(#scoring) .page-cross-ball { display:none; }
 }
 
 .grip-zoom-panel {
-  position:relative;
+  /* position/left/top/transform are set inline by useAnchoredZoom — anchors
+     the panel at the point the user clicked instead of always dead-center */
   max-width:min(88vw, 680px); width:100%;
   /* keeps panel from ever taller than viewport */
   max-height:calc(100vh - 40px);
   display:flex; flex-direction:column; align-items:center; gap:12px;
   animation:gripImgScale .24s cubic-bezier(0.22,1,0.36,1) both;
 }
+/* Must include translate(-50%,-50%) — the panel's positioning transform set
+   inline by useAnchoredZoom — or this animation clobbers it on completion. */
 @keyframes gripImgScale {
-  from { transform:scale(.88); opacity:0; }
-  to   { transform:scale(1);   opacity:1; }
+  from { transform:translate(-50%,-50%) scale(.88); opacity:0; }
+  to   { transform:translate(-50%,-50%) scale(1);   opacity:1; }
 }
 
 .grip-zoom-img {
@@ -866,18 +867,6 @@ body:has(#scoring) .page-cross-ball { display:none; }
 /* ══════════════════════════════════
    VOLLEYS
 ══════════════════════════════════ */
-.volley-overview {
-  display:flex; flex-direction:column; align-items:center; gap:12px;
-  margin-bottom:36px; padding:24px;
-}
-.volley-diagram-img {
-  width:100%; max-width:620px; border-radius:var(--r-md); object-fit:contain;
-  border:1px solid var(--glass-border);
-}
-.volley-diagram-caption {
-  font-size:.85rem; color:var(--text-muted); text-align:center; font-style:italic;
-}
-
 .volley-grid {
   display:grid;
   grid-template-columns: repeat(auto-fill, minmax(300px,1fr));
@@ -1374,13 +1363,13 @@ body:has(#scoring) .page-cross-ball { display:none; }
   background:rgba(0,0,0,0.55);
   backdrop-filter:blur(6px);
   -webkit-backdrop-filter:blur(6px);
-  display:flex; align-items:center; justify-content:center;
-  padding:16px;
   animation:fadeIn .18s ease;
 }
 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
 
 .diag-modal-panel {
+  /* position/left/top/transform are set inline by useAnchoredZoom — anchors
+     the panel at the point the user clicked instead of always dead-center */
   background:#fff;
   border-radius:20px;
   width:min(1180px,96vw);
@@ -1390,7 +1379,9 @@ body:has(#scoring) .page-cross-ball { display:none; }
   overflow:hidden;
   animation:scaleIn .2s cubic-bezier(.34,1.56,.64,1);
 }
-@keyframes scaleIn { from{transform:scale(0.94);opacity:0} to{transform:scale(1);opacity:1} }
+/* Must include translate(-50%,-50%) — the panel's positioning transform set
+   inline by useAnchoredZoom — or this animation clobbers it on completion. */
+@keyframes scaleIn { from{transform:translate(-50%,-50%) scale(0.94);opacity:0} to{transform:translate(-50%,-50%) scale(1);opacity:1} }
 
 .diag-modal-header {
   display:flex; align-items:center; justify-content:space-between;
@@ -2236,19 +2227,19 @@ footer {
   .chatbot-typing span { animation: none; opacity: .8; }
 }
 
-/* Mobile */
+/* Mobile — floating pop-up card (like Swiggy/Zomato chat), not a full-screen sheet */
 @media (max-width: 480px) {
   .chatbot-fab { bottom: 18px; right: 16px; width: 54px; height: 54px; }
   .chatbot-fab-label { bottom: 30px; right: 80px; font-size: .76rem; padding: 7px 14px; }
   .chatbot-panel,
   .chatbot-panel.size-lg,
   .chatbot-panel.size-xl {
-    bottom: 0; right: 0; left: 0;
-    width: 100%;
-    height: min(86vh, 620px);
-    border-radius: 22px 22px 0 0;
+    bottom: 86px; right: 12px; left: 12px;
+    width: auto;
+    height: min(62vh, 480px);
+    border-radius: 22px;
   }
-  /* Panel is already maximized as a bottom sheet — resizing further doesn't apply */
+  /* Panel is now a compact card, not maximized — resizing still doesn't add much room, keep hidden */
   .chatbot-resize-btn { display: none; }
 }
 
