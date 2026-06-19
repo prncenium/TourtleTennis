@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useFetch } from '../hooks/useFetch.js';
 import { useAnchoredZoom, originFromEvent } from '../hooks/useAnchoredZoom.js';
 
@@ -124,7 +125,7 @@ function TechCard({ technique, img, onZoom }) {
 }
 
 function TechZoomModal({ img, onClose, panelRef, panelStyle }) {
-  return (
+  return createPortal(
     <div
       className="grip-zoom-backdrop"
       onClick={onClose}
@@ -142,7 +143,8 @@ function TechZoomModal({ img, onClose, panelRef, panelStyle }) {
         <img src={img.src} alt={img.alt} className="grip-zoom-img" />
         <p className="grip-zoom-label">{img.alt}</p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

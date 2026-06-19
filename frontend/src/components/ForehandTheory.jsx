@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useFetch } from '../hooks/useFetch.js';
 import { useAnchoredZoom, originFromEvent } from '../hooks/useAnchoredZoom.js';
 
@@ -49,7 +50,7 @@ export default function ForehandTheory() {
 
   return (
     <section id="forehand">
-      {zoomedImg && (
+      {zoomedImg && createPortal(
         <div
           className="grip-zoom-backdrop"
           onClick={() => setZoomedImg(null)}
@@ -67,7 +68,8 @@ export default function ForehandTheory() {
             <img src={zoomedImg.src} alt={zoomedImg.alt} className="grip-zoom-img" />
             <p className="grip-zoom-label">{zoomedImg.alt}</p>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       <div className="container">

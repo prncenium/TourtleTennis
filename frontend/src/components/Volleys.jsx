@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useFetch } from '../hooks/useFetch.js';
 import { useAnchoredZoom, originFromEvent } from '../hooks/useAnchoredZoom.js';
 
@@ -88,7 +89,7 @@ export default function Volleys() {
     <section id="volleys">
 
       {/* ── Zoom lightbox — toggles between this one volley's own 4 images ── */}
-      {zoomed && (
+      {zoomed && createPortal(
         <div
           className="grip-zoom-backdrop"
           onClick={() => setZoomed(null)}
@@ -142,7 +143,8 @@ export default function Volleys() {
               ))}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       <div className="container">

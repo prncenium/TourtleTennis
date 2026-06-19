@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useFetch } from '../hooks/useFetch.js';
 import ModelViewer3D from './ModelViewer3D.jsx';
 import { useAnchoredZoom, originFromEvent } from '../hooks/useAnchoredZoom.js';
@@ -104,7 +105,7 @@ export default function Court() {
         </div>
 
         {/* ── Diagram Modal ── */}
-        {diagModal && (
+        {diagModal && createPortal(
           <div className="diag-modal-backdrop" onClick={() => setDiagModal(null)} role="dialog" aria-modal="true">
             <div ref={panelRef} className="diag-modal-panel" style={diagPanelStyle} onClick={e => e.stopPropagation()}>
               <div className="diag-modal-header">
@@ -117,7 +118,8 @@ export default function Court() {
                 <CourtDiagramSVG maxHeight="70vh" />
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* ── Dimension Stats ── */}
