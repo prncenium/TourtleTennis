@@ -2234,8 +2234,8 @@ footer {
   .chatbot-panel,
   .chatbot-panel.size-lg,
   .chatbot-panel.size-xl {
-    bottom: 86px; right: 12px; left: 12px;
-    width: auto;
+    bottom: 86px; right: 12px; left: auto;
+    width: min(320px, calc(100vw - 56px));
     height: min(62vh, 480px);
     border-radius: 22px;
   }
